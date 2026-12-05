@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Tasklane - Mini Task Manager</title>
+    <meta
+      name="description"
+      content="Tasklane is a fast, simple task manager. Add tasks, set priorities and due dates, search, filter and track your progress. Your data stays in your browser."
+    />
+    <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+
+    <!-- Applies the saved/system theme before first paint to avoid a flash of the wrong theme. -->
+    <script src="js/theme-init.js"></script>
+
+    <link rel="stylesheet" href="css/tokens.css" />
+    <link rel="stylesheet" href="css/base.css" />
+    <link rel="stylesheet" href="css/layout.css" />
+    <link rel="stylesheet" href="css/components.css" />
+  </head>
+
+  <body>
+    <a class="skip-link" href="#task-list">Skip to tasks</a>
+
+    <header class="app-header">
+      <div class="container app-header__inner">
+        <a class="brand" href="./" aria-label="Tasklane home">
+          <span class="brand__mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5" /></svg>
+          </span>
+          <span class="brand__name">Tasklane</span>
+        </a>
+
+        <div class="app-header__actions">
+          <button type="button" class="icon-btn" id="theme-toggle" aria-label="Switch to dark theme" title="Toggle theme">
+            <svg class="theme-icon theme-icon--moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" /></svg>
+            <svg class="theme-icon theme-icon--sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" /></svg>
+          </button>
+          <button type="button" class="btn btn--primary" id="add-task-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+            New task
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container" id="main">
+      <div class="page-head">
+        <h1>My tasks</h1>
+        <p id="today-label" class="page-head__date"></p>
+      </div>
+
+      <!-- Dashboard -->
+      <section class="overview" aria-labelledby="overview-title">
+        <h2 id="overview-title" class="sr-only">Overview</h2>
+
+        <div class="stats">
+          <button type="button" class="stat-card" data-filter-status="all" data-tone="total" aria-pressed="true">
+            <span class="stat-card__label">Total tasks</span>
+            <strong class="stat-card__value" id="stat-total">0</strong>
+          </button>
+          <button type="button" class="stat-card" data-filter-status="pending" data-tone="pending" aria-pressed="false">
+            <span class="stat-card__label">Pending</span>
+            <strong class="stat-card__value" id="stat-pending">0</strong>
+          </button>
+          <button type="button" class="stat-card" data-filter-status="in-progress" data-tone="progress" aria-pressed="false">
+            <span class="stat-card__label">In progress</span>
+            <strong class="stat-card__value" id="stat-in-progress">0</strong>
+          </button>
+          <button type="button" class="stat-card" data-filter-status="completed" data-tone="done" aria-pressed="false">
+            <span class="stat-card__label">Completed</span>
+            <strong class="stat-card__value" id="stat-completed">0</strong>
+          </button>
+        </div>
+
+        <div class="progress-panel">
+          <p class="progress-panel__text" id="progress-text">No tasks yet</p>
+          <div
+            class="progress"
+            id="progress"
+            role="progressbar"
+            aria-label="Completion progress"
+            aria-valuemin="0"
+            aria-valuemax="100"
+            aria-valuenow="0"
+          >
+            <span class="progress__bar" id="progress-bar"></span>
+          </div>
+          <p class="progress-panel__overdue" id="overdue-text" hidden></p>
+        </div>
+      </section>
+
+      <!-- Search, filters and sorting -->
+      <form class="toolbar" id="toolbar" role="search" aria-label="Search and filter tasks" novalidate>
+        <div class="search toolbar__search">
+          <label for="search-input" class="sr-only">Search tasks by title</label>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
+          <input class="input" id="search-input" type="search" placeholder="Search tasks by title...  ( / )" autocomplete="off" />
+        </div>
+
+        <div class="toolbar__field">
+          <label for="filter-status" class="sr-only">Filter by status</label>
+          <span class="select">
+            <select class="select__control" id="filter-status">
+              <option value="all">All statuses</option>
+              <option value="pending">Pending</option>
+              <option value="in-progress">In Progress</option>
+              <option value="completed">Completed</option>
+            </select>
+            <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </div>
+
+        <div class="toolbar__field">
+          <label for="filter-priority" class="sr-only">Filter by priority</label>
+          <span class="select">
+            <select class="select__control" id="filter-priority">
+              <option value="all">All priorities</option>
+              <option value="high">High</option>
+              <option value="medium">Medium</option>
+              <option value="low">Low</option>
+            </select>
+            <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </div>
+
+        <div class="toolbar__field">
+          <label for="sort-by" class="sr-only">Sort tasks</label>
+          <span class="select">
+            <select class="select__control" id="sort-by">
+              <option value="newest">Newest first</option>
+              <option value="due">Due date</option>
+              <option value="priority">Priority</option>
+              <option value="title">Title (A-Z)</option>
+            </select>
+            <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+          </span>
+        </div>
+      </form>
+
+      <div class="results-bar">
+        <p class="results-bar__count" id="result-count" aria-live="polite"></p>
+        <button type="button" class="link-btn" id="clear-filters-btn" hidden>Clear filters</button>
+      </div>
+
+      <!-- Task list -->
+      <ul class="task-list" id="task-list" aria-label="Tasks"></ul>
+
+      <!-- Empty states (text is set from JS depending on the situation) -->
+      <section class="empty-state" id="empty-state" hidden>
+        <div class="empty-state__icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2" /><path d="m9 12 2 2 4-4" /></svg>
+        </div>
+        <h2 class="empty-state__title" id="empty-title"></h2>
+        <p class="empty-state__text" id="empty-text"></p>
+        <div class="empty-state__actions">
+          <button type="button" class="btn btn--primary" id="empty-add-btn">Add your first task</button>
+          <button type="button" class="btn btn--secondary" id="empty-sample-btn">Load sample tasks</button>
+          <button type="button" class="btn btn--secondary" id="empty-clear-btn">Clear filters</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer container">
+      <p>Your tasks are saved in this browser only. Shortcuts: <kbd>N</kbd> new task, <kbd>/</kbd> search.</p>
+    </footer>
+
+    <!-- Mobile floating action button -->
+    <button type="button" class="fab" id="fab-add" aria-label="Add new task">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+    </button>
+
+    <!-- Add / edit dialog -->
+    <dialog class="dialog" id="task-dialog" aria-labelledby="task-dialog-title">
+      <form id="task-form" novalidate>
+        <div class="dialog__header">
+          <h2 class="dialog__title" id="task-dialog-title">Add task</h2>
+          <button type="button" class="icon-btn" data-close-dialog aria-label="Close dialog">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12" /></svg>
+          </button>
+        </div>
+
+        <div class="dialog__body form-grid">
+          <div class="field field--full">
+            <div class="field__row">
+              <label class="field__label" for="field-title">Title <span class="required" aria-hidden="true">*</span></label>
+              <span class="field__counter" id="title-counter" aria-hidden="true">0/80</span>
+            </div>
+            <input class="input" id="field-title" name="title" type="text" maxlength="80" autocomplete="off" required aria-describedby="error-title" placeholder="e.g. Finish the landing page" autofocus />
+            <p class="field__error" id="error-title" data-error-for="title" role="alert"></p>
+          </div>
+
+          <div class="field field--full">
+            <div class="field__row">
+              <label class="field__label" for="field-description">Description <span class="optional">(optional)</span></label>
+              <span class="field__counter" id="description-counter" aria-hidden="true">0/300</span>
+            </div>
+            <textarea class="input" id="field-description" name="description" rows="3" maxlength="300" aria-describedby="error-description" placeholder="Add a few details..."></textarea>
+            <p class="field__error" id="error-description" data-error-for="description" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="field-priority">Priority</label>
+            <span class="select">
+              <select class="select__control" id="field-priority" name="priority" aria-describedby="error-priority">
+                <option value="low">Low</option>
+                <option value="medium" selected>Medium</option>
+                <option value="high">High</option>
+              </select>
+              <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </span>
+            <p class="field__error" id="error-priority" data-error-for="priority" role="alert"></p>
+          </div>
+
+          <div class="field">
+            <label class="field__label" for="field-status">Status</label>
+            <span class="select">
+              <select class="select__control" id="field-status" name="status" aria-describedby="error-status">
+                <option value="pending" selected>Pending</option>
+                <option value="in-progress">In Progress</option>
+                <option value="completed">Completed</option>
+              </select>
+              <svg class="select__chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6" /></svg>
+            </span>
+            <p class="field__error" id="error-status" data-error-for="status" role="alert"></p>
+          </div>
+
+          <div class="field field--full">
+            <label class="field__label" for="field-due">Due date <span class="optional">(optional)</span></label>
+            <input class="input" id="field-due" name="dueDate" type="date" aria-describedby="error-dueDate" />
+            <p class="field__error" id="error-dueDate" data-error-for="dueDate" role="alert"></p>
+          </div>
+        </div>
+
+        <div class="dialog__footer">
+          <button type="button" class="btn btn--secondary" data-close-dialog>Cancel</button>
+          <button type="submit" class="btn btn--primary" id="task-submit">Add task</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Delete confirmation dialog -->
+    <dialog class="dialog dialog--confirm" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-message">
+      <form method="dialog">
+        <div class="dialog__body confirm">
+          <div class="confirm__icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18" /><path d="M8 6V4h8v2" /><path d="M19 6l-1 14H6L5 6" /><path d="M10 11v6M14 11v6" /></svg>
+          </div>
+          <h2 class="confirm__title" id="confirm-title">Delete task?</h2>
+          <p class="confirm__message" id="confirm-message"></p>
+        </div>
+        <div class="dialog__footer">
+          <button type="submit" value="cancel" class="btn btn--secondary" autofocus>Cancel</button>
+          <button type="submit" value="confirm" class="btn btn--danger" id="confirm-accept">Delete</button>
+        </div>
+      </form>
+    </dialog>
+
+    <!-- Toast notifications -->
+    <div class="toast-region" id="toast-region" role="status" aria-live="polite"></div>
+
+    <script type="module" src="js/app.js"></script>
+  </body>
+</html>
